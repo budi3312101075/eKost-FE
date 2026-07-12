@@ -4,7 +4,12 @@ import { TiDeleteOutline } from "react-icons/ti";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import axios from "axios";
-import { ModalUpdateKost } from "../atoms/modal";
+import {
+  ModalAddKamar,
+  ModalUpdateKamar,
+  ModalUpdateKost,
+} from "../atoms/modal";
+import { formatRupiah } from "../../utils/Utils";
 
 export const KostTable = ({ data = [], loading, getData }) => {
   const [search, setSearch] = useState("");
@@ -46,18 +51,17 @@ export const KostTable = ({ data = [], loading, getData }) => {
   const deleteKost = async (id) => {
     try {
       const result = await Swal.fire({
-        title: "Delete Confirmation",
-        text: "Are you sure you want to delete this kost?",
+        title: "Konfirmasi Penghapusan",
+        text: "Apakah Anda yakin ingin menghapus data kost ini?",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",
         cancelButtonColor: "#3085d6",
-        confirmButtonText: "Yes, Delete!",
-        cancelButtonText: "Cancel",
+        confirmButtonText: "Ya, Hapus",
+        cancelButtonText: "Batal",
       });
 
       if (!result.isConfirmed) return;
-      // TODO: sesuaikan endpoint delete kost kalau sudah tersedia
       const response = await axios.delete(`/kost/${id}`);
       toast.success(response.data.message || "Deleted successfully");
       getData();
@@ -68,21 +72,20 @@ export const KostTable = ({ data = [], loading, getData }) => {
   };
 
   // ── KAMAR ACTIONS ───────────────────────────────────────
-  const deleteKamar = async (idKost, idKamar) => {
+  const deleteKamar = async (idKamar) => {
     try {
       const result = await Swal.fire({
-        title: "Delete Confirmation",
-        text: "Are you sure you want to delete this kamar?",
+        title: "Konfirmasi Penghapusan",
+        text: "Apakah Anda yakin ingin menghapus data kamar ini?",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",
         cancelButtonColor: "#3085d6",
-        confirmButtonText: "Yes, Delete!",
-        cancelButtonText: "Cancel",
+        confirmButtonText: "Ya, Hapus",
+        cancelButtonText: "Batal",
       });
 
       if (!result.isConfirmed) return;
-      // TODO: ganti endpoint sesuai backend, contoh: `/kost/${idKost}/kamar/${idKamar}`
       const response = await axios.delete(`/kamar/${idKamar}`);
       toast.success(response.data.message || "Deleted successfully");
       getData();
@@ -265,6 +268,9 @@ export const KostTable = ({ data = [], loading, getData }) => {
                                 <button
                                   onClick={() => {
                                     setSelectedData(item.id);
+                                    document
+                                      .getElementById("ModalAddKamar")
+                                      .showModal();
                                   }}
                                   className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md"
                                 >
@@ -317,14 +323,7 @@ export const KostTable = ({ data = [], loading, getData }) => {
 
                                           <td className="px-2 sm:px-4 py-3 text-center">
                                             <span className="font-bold text-gray-800 text-xs sm:text-sm whitespace-nowrap">
-                                              {kamar.harga?.toLocaleString(
-                                                "id-ID",
-                                                {
-                                                  style: "currency",
-                                                  currency: "IDR",
-                                                  minimumFractionDigits: 0,
-                                                },
-                                              )}
+                                              {formatRupiah(kamar.harga)}
                                             </span>
                                           </td>
 
@@ -344,8 +343,11 @@ export const KostTable = ({ data = [], loading, getData }) => {
                                                   harga: kamar.harga,
                                                   jatuhTempo: kamar.jatuhTempo,
                                                 });
-                                                // TODO: buka modal update kamar, contoh:
-                                                // document.getElementById("ModalUpdatedKamar").showModal();
+                                                document
+                                                  .getElementById(
+                                                    "ModalUpdateKamar",
+                                                  )
+                                                  .showModal();
                                               }}
                                               title="Update Kamar"
                                               className="text-yellow-500 hover:text-yellow-700"
@@ -357,7 +359,7 @@ export const KostTable = ({ data = [], loading, getData }) => {
                                             </button>
                                             <button
                                               onClick={() => {
-                                                deleteKamar(item.id, kamar.id);
+                                                deleteKamar(kamar.id);
                                               }}
                                               title="Delete Kamar"
                                               className="text-red-500 hover:text-red-700"
@@ -515,6 +517,18 @@ export const KostTable = ({ data = [], loading, getData }) => {
 
       <ModalUpdateKost
         idModal="ModalUpdateKost"
+        selectedData={selectedData}
+        onSuccess={getData}
+      />
+
+      <ModalAddKamar
+        idModal="ModalAddKamar"
+        idKost={selectedData}
+        onSuccess={getData}
+      />
+
+      <ModalUpdateKamar
+        idModal="ModalUpdateKamar"
         selectedData={selectedData}
         onSuccess={getData}
       />

@@ -73,3 +73,14 @@ export const sanitizePathName = (value = "") => {
     .trim()
     .replace(/[\\\/:*?"<>|]/g, "-");
 };
+
+export const formatRupiah = (value) => {
+  if (value === undefined || value === null || value === "") return "";
+  const clean = String(value).replace(/[^0-9]/g, "");
+  if (!clean) return "";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(clean);
+};
