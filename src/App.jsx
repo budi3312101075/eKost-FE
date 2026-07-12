@@ -9,6 +9,8 @@ import Login from "./pages/auth/login";
 import NotFound from "./pages/auth/404";
 import Home from "./pages/users/home";
 import Dashboard from "./pages/admin/dashboard";
+import Kost from "./pages/admin/kost"
+import DataKost from "./pages/admin/dataKost"
 
 function App() {
   const navigate = useNavigate();
@@ -42,6 +44,8 @@ function App() {
       <>
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/kost/:id" element={<Kost />} />
+          <Route path="/data-kost/" element={<DataKost />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>
