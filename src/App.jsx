@@ -1,0 +1,74 @@
+import React from "react";
+import { Route, Routes, Navigate, useNavigate } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
+import axios from "axios";
+import "./index.css";
+import "./css/style.css";
+import { useAuth } from "./store/auth";
+import Login from "./pages/auth/login";
+import NotFound from "./pages/auth/404";
+import Home from "./pages/users/home";
+import Dashboard from "./pages/admin/dashboard";
+
+function App() {
+  const navigate = useNavigate();
+  axios.defaults.baseURL = import.meta.env.VITE_API_URL;
+
+  const { loginResponse } = useAuth();
+  let role;
+  let decoded;
+
+  if (loginResponse) {
+    const token = loginResponse;
+
+    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+    decoded = jwtDecode(token);
+
+    const currentTime = Date.now() / 1000;
+    if (decoded.exp < currentTime) {
+      localStorage.removeItem("eKost");
+      setTimeout(() => {
+        navigate("/");
+        window.location.reload();
+      }, 100);
+    }
+  }
+
+  role = decoded?.isAdmin;
+
+  if (role === 1) {
+    return (
+      <>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </>
+    );
+  }
+
+  if (role === 0) {
+    return (
+      <>
+        <Routes>
+          <Route path="/" element={<Home />} />
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Routes>
+        <Route exact path="/" element={<Login />} />
+        <Route path="/*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}
+
+export default App;
