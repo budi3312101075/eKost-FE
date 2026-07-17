@@ -7,10 +7,14 @@ import "./css/style.css";
 import { useAuth } from "./store/auth";
 import Login from "./pages/auth/login";
 import NotFound from "./pages/auth/404";
-import Home from "./pages/users/home";
 import Dashboard from "./pages/admin/dashboard";
-import Kost from "./pages/admin/kost"
-import DataKost from "./pages/admin/dataKost"
+import Kost from "./pages/admin/kost";
+import DataKost from "./pages/admin/dataKost";
+import Beranda from "./pages/users/beranda";
+import Tagihan from "./pages/users/tagihan";
+import Riwayat from "./pages/users/riwayat";
+import Profil from "./pages/users/profil";
+import Pembayaran from "./pages/users/pembayaran";
 
 function App() {
   const navigate = useNavigate();
@@ -57,7 +61,11 @@ function App() {
     return (
       <>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Beranda />} />
+          <Route path="/tagihan" element={<Tagihan />} />
+          <Route path="/riwayat" element={<Riwayat />} />
+          <Route path="/profil" element={<Profil />} />
+          <Route path="/pembayaran" element={<Pembayaran />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

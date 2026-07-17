@@ -485,7 +485,6 @@ export const ModalAddKamar = (props) => {
     defaultValues: {
       name: "",
       harga: "",
-      jatuhTempo: "",
     },
   });
 
@@ -507,7 +506,6 @@ export const ModalAddKamar = (props) => {
       const payload = {
         name: data.name,
         harga: Number(String(data.harga).replace(/[^0-9]/g, "")),
-        jatuhTempo: Number(data.jatuhTempo),
       };
 
       const response = await axios.post(`/kamar/${idKost}`, payload);
@@ -634,46 +632,6 @@ export const ModalAddKamar = (props) => {
                 </p>
               )}
             </div>
-
-            {/* Jatuh Tempo */}
-            <div>
-              <label
-                htmlFor={`jatuhTempo-${idModal}`}
-                className="block text-sm font-semibold text-slate-700 mb-1.5"
-              >
-                Jatuh Tempo (tanggal)
-              </label>
-              <div
-                className={`flex items-center gap-2 border rounded-lg px-3 py-2.5 transition-colors ${
-                  errors.jatuhTempo
-                    ? "border-red-400 bg-red-50"
-                    : "border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100"
-                }`}
-              >
-                <FiCalendar
-                  className="text-slate-400 flex-shrink-0"
-                  size={16}
-                />
-                <input
-                  id={`jatuhTempo-${idModal}`}
-                  type="number"
-                  min="1"
-                  max="31"
-                  placeholder="Contoh: 24"
-                  className="w-full text-sm outline-none border-0 focus:border-0 focus:ring-0 focus:ring-offset-0 bg-transparent text-slate-800 placeholder:text-slate-400"
-                  {...register("jatuhTempo", {
-                    required: "Jatuh tempo wajib diisi.",
-                    min: { value: 1, message: "Tanggal minimal 1." },
-                    max: { value: 31, message: "Tanggal maksimal 31." },
-                  })}
-                />
-              </div>
-              {errors.jatuhTempo && (
-                <p className="mt-1 text-xs text-red-500 flex items-center gap-1">
-                  <FiXCircle size={12} /> {errors.jatuhTempo.message}
-                </p>
-              )}
-            </div>
           </div>
 
           {/* Aksi Modal */}
@@ -725,7 +683,6 @@ export const ModalUpdateKamar = (props) => {
     defaultValues: {
       name: "",
       harga: "",
-      jatuhTempo: "",
     },
   });
 
@@ -734,7 +691,6 @@ export const ModalUpdateKamar = (props) => {
       reset({
         name: selectedData.name || "",
         harga: formatRupiah(selectedData.harga ?? ""),
-        jatuhTempo: selectedData.jatuhTempo ?? "",
       });
     }
   }, [selectedData, reset]);
@@ -757,7 +713,6 @@ export const ModalUpdateKamar = (props) => {
       const payload = {
         name: data.name,
         harga: Number(String(data.harga).replace(/[^0-9]/g, "")),
-        jatuhTempo: Number(data.jatuhTempo),
       };
 
       const response = await axios.patch(
@@ -882,46 +837,6 @@ export const ModalUpdateKamar = (props) => {
               {errors.harga && (
                 <p className="mt-1 text-xs text-red-500 flex items-center gap-1">
                   <FiXCircle size={12} /> {errors.harga.message}
-                </p>
-              )}
-            </div>
-
-            {/* Jatuh Tempo */}
-            <div>
-              <label
-                htmlFor={`update-jatuhTempo-${idModal}`}
-                className="block text-sm font-semibold text-slate-700 mb-1.5"
-              >
-                Jatuh Tempo (tanggal)
-              </label>
-              <div
-                className={`flex items-center gap-2 border rounded-lg px-3 py-2.5 transition-colors ${
-                  errors.jatuhTempo
-                    ? "border-red-400 bg-red-50"
-                    : "border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100"
-                }`}
-              >
-                <FiCalendar
-                  className="text-slate-400 flex-shrink-0"
-                  size={16}
-                />
-                <input
-                  id={`update-jatuhTempo-${idModal}`}
-                  type="number"
-                  min="1"
-                  max="31"
-                  placeholder="Contoh: 24"
-                  className="w-full text-sm outline-none border-0 focus:border-0 focus:ring-0 focus:ring-offset-0 bg-transparent text-slate-800 placeholder:text-slate-400"
-                  {...register("jatuhTempo", {
-                    required: "Jatuh tempo wajib diisi.",
-                    min: { value: 1, message: "Tanggal minimal 1." },
-                    max: { value: 31, message: "Tanggal maksimal 31." },
-                  })}
-                />
-              </div>
-              {errors.jatuhTempo && (
-                <p className="mt-1 text-xs text-red-500 flex items-center gap-1">
-                  <FiXCircle size={12} /> {errors.jatuhTempo.message}
                 </p>
               )}
             </div>

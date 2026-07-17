@@ -84,3 +84,24 @@ export const formatRupiah = (value) => {
     minimumFractionDigits: 0,
   }).format(clean);
 };
+
+export const statusMap = {
+  lunas: {
+    label: "Lunas",
+    tone: "text-success",
+    bg: "bg-success/15",
+    ring: "ring-success/30",
+  },
+  nunggak: {
+    label: "Nunggak",
+    tone: "text-error",
+    bg: "bg-error/15",
+    ring: "ring-error/30",
+  },
+  belum_bayar: {
+    label: "Belum Bayar",
+    tone: "text-warning",
+    bg: "bg-warning/15",
+    ring: "ring-warning/30",
+  },
+};

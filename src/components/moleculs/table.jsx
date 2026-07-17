@@ -292,9 +292,6 @@ export const KostTable = ({ data = [], loading, getData }) => {
                                       <th className="px-2 sm:px-4 py-3 text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase text-center w-24 sm:w-48">
                                         Harga
                                       </th>
-                                      <th className="px-2 sm:px-4 py-3 text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase text-center w-20 sm:w-48">
-                                        Jatuh Tempo
-                                      </th>
                                       <th className="px-2 sm:px-4 py-3 text-[10px] sm:text-[11px] font-bold text-gray-500 uppercase text-center w-16 sm:w-40">
                                         Actions
                                       </th>
@@ -324,12 +321,6 @@ export const KostTable = ({ data = [], loading, getData }) => {
                                           <td className="px-2 sm:px-4 py-3 text-center">
                                             <span className="font-bold text-gray-800 text-xs sm:text-sm whitespace-nowrap">
                                               {formatRupiah(kamar.harga)}
-                                            </span>
-                                          </td>
-
-                                          <td className="px-2 sm:px-4 py-3 text-center">
-                                            <span className="font-bold text-gray-800 text-xs sm:text-sm whitespace-nowrap">
-                                              Tgl {kamar.jatuhTempo}
                                             </span>
                                           </td>
 

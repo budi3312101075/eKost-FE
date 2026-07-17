@@ -6,7 +6,7 @@ import logoDev from "../../images/logoDev.png";
 import { MdKeyboardArrowDown, MdMenu, MdClose } from "react-icons/md";
 import { TbSparkles } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
-import { BsFillHouseFill } from "react-icons/bs";
+import { BsFillCreditCardFill, BsFillHouseFill } from "react-icons/bs";
 import { BsFillHouseGearFill } from "react-icons/bs";
 import axios from "axios";
 
@@ -25,16 +25,17 @@ const NavItem = ({
       onClick={
         action
           ? () => {
-            const modal = document.getElementById("SidebarAdd");
-            if (modal) modal.showModal();
-          }
+              const modal = document.getElementById("SidebarAdd");
+              if (modal) modal.showModal();
+            }
           : undefined
       }
       className={`group flex items-center justify-between gap-3 py-3 px-4 rounded-xl transition-all duration-200 ease-in-out relative overflow-hidden
         ${isSubItem ? "text-sm ml-2" : "text-md"}
-        ${isActive
-          ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/30 transform scale-[1.02]"
-          : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-gray-100 hover:to-gray-50 dark:hover:from-gray-700/50 dark:hover:to-gray-700/30 hover:text-gray-900 dark:hover:text-white hover:shadow-md"
+        ${
+          isActive
+            ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/30 transform scale-[1.02]"
+            : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-gray-100 hover:to-gray-50 dark:hover:from-gray-700/50 dark:hover:to-gray-700/30 hover:text-gray-900 dark:hover:text-white hover:shadow-md"
         }`}
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -42,10 +43,11 @@ const NavItem = ({
           <div className={`flex-shrink-0 ${isActive ? "animate-pulse" : ""}`}>
             <Icon
               size={isSubItem ? 18 : 22}
-              className={`${isActive
-                ? "text-white drop-shadow-lg"
-                : "text-gray-500 dark:text-gray-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors"
-                }`}
+              className={`${
+                isActive
+                  ? "text-white drop-shadow-lg"
+                  : "text-gray-500 dark:text-gray-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors"
+              }`}
             />
           </div>
         )}
@@ -106,13 +108,15 @@ const NavDropdown = ({
         </div>
         <MdKeyboardArrowDown
           size={24}
-          className={`text-gray-400 dark:text-gray-500 transition-transform duration-300 flex-shrink-0 ${isOpen ? "rotate-180" : ""
-            }`}
+          className={`text-gray-400 dark:text-gray-500 transition-transform duration-300 flex-shrink-0 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
       <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-96 opacity-100 mt-1" : "max-h-0 opacity-0"
-          }`}
+        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          isOpen ? "max-h-96 opacity-100 mt-1" : "max-h-0 opacity-0"
+        }`}
       >
         <ul className="pl-4 flex flex-col gap-1">{children}</ul>
       </div>
@@ -130,16 +134,15 @@ function Sidebar({ variant = "default" }) {
   const getData = async () => {
     try {
       const data = await axios.get(`/kost`);
-      setKost(data.data.data)
+      setKost(data.data.data);
     } catch (error) {
       console.log(error);
     }
-  }
+  };
 
   useEffect(() => {
     getData();
   }, []);
-
 
   const isLgScreen = () =>
     typeof window !== "undefined" && window.innerWidth >= 1024;
@@ -185,6 +188,11 @@ function Sidebar({ variant = "default" }) {
               path: `/kost/${item.id}`,
             })),
           },
+          {
+            label: "Pembayaran",
+            icon: BsFillCreditCardFill,
+            path: "/pembayaran",
+          },
         ],
       },
       {
@@ -201,19 +209,20 @@ function Sidebar({ variant = "default" }) {
             path: "/data-kost",
           },
         ],
-      }
+      },
     ],
-    [kost]
+    [kost],
   );
 
   return (
     <aside className="relative print:hidden">
       {/* Enhanced Toggle Button */}
       <button
-        className={`fixed top-4 left-4 z-[60] p-3 rounded-xl shadow-lg transition-all duration-300 hover:scale-110 ${isSidebarOpen
-          ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
-          : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-          }`}
+        className={`fixed top-4 left-4 z-[60] p-3 rounded-xl shadow-lg transition-all duration-300 hover:scale-110 ${
+          isSidebarOpen
+            ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
+            : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+        }`}
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
         aria-label="Toggle sidebar"
       >
@@ -233,14 +242,16 @@ function Sidebar({ variant = "default" }) {
       <div
         id="sidebar"
         className={`fixed z-50 top-0 left-0 h-screen w-72 flex flex-col bg-gradient-to-b from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 transition-all duration-300 ease-in-out transform
-        ${isSidebarOpen
+        ${
+          isSidebarOpen
             ? "translate-x-0 lg:static lg:shadow-none"
             : "-translate-x-full"
-          }
-        ${variant === "v2"
+        }
+        ${
+          variant === "v2"
             ? "border-r-2 border-gray-200 dark:border-gray-700/60"
             : "lg:rounded-br-3xl shadow-2xl"
-          }`}
+        }`}
       >
         {/* Header Section with Logo */}
         <div className="relative px-6 pt-20 pb-7">
