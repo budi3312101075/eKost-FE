@@ -92,6 +92,12 @@ export const statusMap = {
     bg: "bg-success/15",
     ring: "ring-success/30",
   },
+  menunggu_konfirmasi: {
+    label: "Menunggu Konfirmasi",
+    tone: "text-warning",
+    bg: "bg-warning/15",
+    ring: "ring-warning/30",
+  },
   nunggak: {
     label: "Nunggak",
     tone: "text-error",

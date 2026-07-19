@@ -50,8 +50,8 @@ const TopNav = ({ active, user }) => (
       <div className="flex items-center justify-between  py-3 px-5">
         <div>
           <p className="text-sm text-base-content/60">Selamat datang,</p>
-          <h1 className="text-xl font-bold leading-tight">
-            {user.nama.split(" ")[0]} 👋
+          <h1 className="text-xl font-bold leading-tight capitalize">
+            {user.fullname.split(" ")[0]} 👋
           </h1>
         </div>
         <button className="relative w-10 h-10 rounded-full bg-base-100 flex items-center justify-center shadow-sm border border-base-300">
