@@ -88,7 +88,7 @@ const RiwayatItem = ({ item, onPreview }) => {
           Diajukan {dayjs(item.tanggal_pembayaran).format("DD MMM YYYY, HH:mm")}
         </p>
         {item.comment_users && (
-          <p className="text-xs text-base-content/70 mt-1.5 italic">
+          <p className="text-xs text-base-content/70 mt-1.5 italic truncate">
             "{item.comment_users}"
           </p>
         )}

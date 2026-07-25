@@ -1,15 +1,24 @@
 import React, { useState, useMemo } from "react";
-import { MdAdd, MdUpdate, MdEdit } from "react-icons/md";
+import {
+  MdAdd,
+  MdUpdate,
+  MdEdit,
+  MdCheckCircle,
+  MdCancel,
+  MdImageNotSupported,
+  MdPendingActions,
+} from "react-icons/md";
 import { TiDeleteOutline } from "react-icons/ti";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import axios from "axios";
 import {
+  ImagePreviewModal,
   ModalAddKamar,
   ModalUpdateKamar,
   ModalUpdateKost,
 } from "../atoms/modal";
-import { formatRupiah } from "../../utils/Utils";
+import { BULAN_LABEL, formatRupiah, statusBadge } from "../../utils/Utils";
 
 export const KostTable = ({ data = [], loading, getData }) => {
   const [search, setSearch] = useState("");
@@ -523,6 +532,441 @@ export const KostTable = ({ data = [], loading, getData }) => {
         selectedData={selectedData}
         onSuccess={getData}
       />
+    </>
+  );
+};
+
+export const PembayaranTable = ({ data = [], loading, getData }) => {
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [processingId, setProcessingId] = useState(null);
+  const itemsPerPage = 10;
+
+  const filteredData = useMemo(() => {
+    return data.filter(
+      (item) =>
+        item.fullname?.toLowerCase().includes(search.toLowerCase()) ||
+        item.namaKost?.toLowerCase().includes(search.toLowerCase()) ||
+        item.namaKamar?.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [data, search]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+
+  const paginatedData = filteredData.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
+
+  const kirimKonfirmasi = async (item, statusAdmin, commentAdmin = "") => {
+    setProcessingId(item.id);
+    try {
+      const response = await axios.patch("/konfirmasiPembayaran", {
+        id: item.id,
+        statusAdmin,
+        commentAdmin,
+      });
+      toast.success(response.data.message || "Pembayaran berhasil diproses");
+      getData();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Gagal memproses pembayaran",
+      );
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleKonfirmasi = async (item) => {
+    const result = await Swal.fire({
+      title: "Konfirmasi pembayaran?",
+      html: `Pembayaran <b>${item.fullname}</b> untuk periode <b>${BULAN_LABEL[item.bulan]} ${item.tahun}</b> akan ditandai <b>Lunas</b>.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#16a34a",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Ya, Konfirmasi",
+      cancelButtonText: "Batal",
+    });
+
+    if (!result.isConfirmed) return;
+    kirimKonfirmasi(item, "Selesai");
+  };
+
+  const handleTerimaNunggak = async (item) => {
+    const result = await Swal.fire({
+      title: "Terima pengajuan nunggak?",
+      input: "text",
+      inputLabel: "Keterangan",
+      inputPlaceholder: "Contoh: 1 minggu lagi",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Terima",
+      cancelButtonText: "Batal",
+      inputValidator: (value) => {
+        if (!value) return "Alasan penolakan wajib diisi";
+      },
+    });
+
+    if (!result.isConfirmed) return;
+    kirimKonfirmasi(item, "Nunggak", result.value);
+  };
+
+  const handleTolak = async (item) => {
+    const result = await Swal.fire({
+      title: "Tolak pembayaran?",
+      input: "text",
+      inputLabel: "Alasan penolakan",
+      inputPlaceholder: "Contoh: bukti transfer tidak sesuai nominal",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Tolak",
+      cancelButtonText: "Batal",
+      inputValidator: (value) => {
+        if (!value) return "Alasan penolakan wajib diisi";
+      },
+    });
+
+    if (!result.isConfirmed) return;
+    kirimKonfirmasi(item, "Ditolak", result.value);
+  };
+
+  return (
+    <>
+      <div className="bg-white p-3 sm:p-4 rounded-t-xl border-x border-t border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative w-full md:w-96">
+          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-sm">
+            🔍
+          </span>
+          <input
+            type="text"
+            placeholder="Search Penghuni, Kost, atau Kamar..."
+            className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all shadow-sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-b-xl shadow-xl border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed text-left border-collapse min-w-[860px]">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[6%]">
+                  Bukti
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[8%]">
+                  Penghuni
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[10%]">
+                  Kost / Kamar
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[5%]">
+                  Periode
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[8%]">
+                  Tagihan
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[5%]">
+                  Diajukan
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
+                  Status User
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
+                  Comment User
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
+                  Status Admin
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
+                  Comment Admin
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[10%]">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {loading ? (
+                <tr>
+                  <td colSpan="11" className="py-20 text-center h-[575px]">
+                    <div className="inline-block rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent spinner"></div>
+                    <p className="mt-2 text-gray-500 font-medium">
+                      Loading Data...
+                    </p>
+                  </td>
+                </tr>
+              ) : paginatedData.length > 0 ? (
+                <>
+                  {paginatedData.map((item) => {
+                    const buktiUrl = item.buktiPembayaran
+                      ? `${import.meta.env.VITE_IP_URL}/public/${item.buktiPembayaran}`
+                      : null;
+                    const isProcessing = processingId === item.id;
+
+                    return (
+                      <tr
+                        key={item.id}
+                        className="hover:bg-gray-50 transition-colors h-[64px]"
+                      >
+                        <td className="px-2 sm:px-3 text-center">
+                          <button
+                            type="button"
+                            onClick={() => buktiUrl && setPreviewUrl(buktiUrl)}
+                            className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center mx-auto"
+                          >
+                            {buktiUrl ? (
+                              <img
+                                src={buktiUrl}
+                                alt="Bukti bayar"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <MdImageNotSupported
+                                size={18}
+                                className="text-gray-400"
+                              />
+                            )}
+                          </button>
+                        </td>
+
+                        <td className="px-2 sm:px-3 truncate">
+                          <p
+                            className="text-xs sm:text-sm font-semibold text-gray-700 truncate capitalize"
+                            title={item.fullname}
+                          >
+                            {item.fullname}
+                          </p>
+                          <p className="text-[10px] sm:text-xs text-gray-400">
+                            {item.phone || "-"}
+                          </p>
+                        </td>
+
+                        <td className="px-2 sm:px-3 truncate">
+                          <p
+                            className="text-xs sm:text-sm text-gray-600 truncate"
+                            title={item.namaKost}
+                          >
+                            {item.namaKost}
+                          </p>
+                          <p className="text-[10px] sm:text-xs text-gray-400 truncate">
+                            {item.namaKamar}
+                          </p>
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center">
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-indigo-100 text-indigo-700 whitespace-nowrap">
+                            {BULAN_LABEL[item.bulan] || item.bulan} {item.tahun}
+                          </span>
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center text-xs sm:text-sm font-bold text-gray-800 whitespace-nowrap">
+                          {formatRupiah(item.harga)}
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center text-xs sm:text-sm text-gray-500 whitespace-nowrap">
+                          {new Date(item.tanggalPembayaran).toLocaleDateString(
+                            "id-ID",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center overflow-hidden">
+                          <span
+                            className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${statusBadge(item.statusUser).className}`}
+                          >
+                            {statusBadge(item.statusUser).label}
+                          </span>
+                        </td>
+
+                        <td className="px-2 sm:px-3 max-w-0 overflow-hidden text-center">
+                          <p
+                            className="text-xs sm:text-sm text-gray-500 truncate"
+                            title={item.commentUsers}
+                          >
+                            {item.commentUsers || "-"}
+                          </p>
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center overflow-hidden">
+                          <span
+                            className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${statusBadge(item.statusAdmin).className}`}
+                          >
+                            {statusBadge(item.statusAdmin).label}
+                          </span>
+                        </td>
+
+                        <td className="px-2 sm:px-3 max-w-0 overflow-hidden text-center">
+                          <p
+                            className="text-xs sm:text-sm text-gray-500 truncate"
+                            title={item.commentAdmin}
+                          >
+                            {item.commentAdmin || "-"}
+                          </p>
+                        </td>
+
+                        <td className="px-2 sm:px-3 text-center">
+                          <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                            <button
+                              disabled={isProcessing}
+                              onClick={() => handleKonfirmasi(item)}
+                              title="Konfirmasi Pembayaran (Lunas)"
+                              className="text-green-500 hover:text-green-700 disabled:opacity-40"
+                            >
+                              <MdCheckCircle size={20} className="sm:size-6" />
+                            </button>
+                            <button
+                              disabled={isProcessing}
+                              onClick={() => handleTerimaNunggak(item)}
+                              title="Terima Pengajuan Nunggak"
+                              className="text-amber-500 hover:text-amber-700 disabled:opacity-40"
+                            >
+                              <MdPendingActions
+                                size={20}
+                                className="sm:size-6"
+                              />
+                            </button>
+                            <button
+                              disabled={isProcessing}
+                              onClick={() => handleTolak(item)}
+                              title="Tolak Pembayaran"
+                              className="text-red-500 hover:text-red-700 disabled:opacity-40"
+                            >
+                              <MdCancel size={20} className="sm:size-6" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {Array.from({
+                    length: itemsPerPage - paginatedData.length,
+                  }).map((_, i) => (
+                    <tr
+                      key={`empty-${i}`}
+                      className="h-[64px] hidden sm:table-row"
+                    >
+                      <td colSpan="11" className="border-0" />
+                    </tr>
+                  ))}
+                </>
+              ) : (
+                <tr>
+                  <td
+                    colSpan="11"
+                    className="h-[400px] sm:h-[575px] text-center"
+                  >
+                    <div className="flex flex-col items-center opacity-40">
+                      <svg
+                        className="w-12 h-12 sm:w-16 sm:h-16 mb-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                      <p className="text-lg sm:text-xl font-semibold">
+                        Tidak Ada Pembayaran Menunggu Konfirmasi
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {!loading && totalPages > 1 && (
+          <div className="p-3 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm text-gray-500 order-2 sm:order-1">
+              Showing{" "}
+              <span className="font-bold">
+                {(currentPage - 1) * itemsPerPage + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-bold">
+                {Math.min(currentPage * itemsPerPage, filteredData.length)}
+              </span>{" "}
+              of <span className="font-bold">{filteredData.length}</span>
+            </span>
+
+            <div className="flex items-center gap-1 order-1 sm:order-2">
+              <button
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => p - 1)}
+                className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50 transition-all"
+              >
+                Prev
+              </button>
+
+              <div className="flex items-center px-1 sm:px-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(
+                    (p) =>
+                      p === 1 ||
+                      p === totalPages ||
+                      Math.abs(p - currentPage) <= 1,
+                  )
+                  .map((p, i, arr) => (
+                    <React.Fragment key={p}>
+                      {i > 0 && p - arr[i - 1] > 1 && (
+                        <span className="px-1 sm:px-2 text-gray-400">...</span>
+                      )}
+                      <button
+                        onClick={() => setCurrentPage(p)}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                          currentPage === p
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                            : "text-gray-600 hover:bg-gray-200"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    </React.Fragment>
+                  ))}
+              </div>
+
+              <button
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => p + 1)}
+                className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50 transition-all"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+        .spinner {
+          animation: spin 1s linear infinite;
+        }
+      `,
+        }}
+      />
+
+      <ImagePreviewModal url={previewUrl} onClose={() => setPreviewUrl(null)} />
     </>
   );
 };

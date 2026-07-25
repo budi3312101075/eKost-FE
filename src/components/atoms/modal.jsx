@@ -14,6 +14,7 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import { formatRupiah } from "../../utils/Utils";
+import { MdClose } from "react-icons/md";
 
 export const ModalAddKost = (props) => {
   const { idModal, onSuccess } = props;
@@ -877,5 +878,29 @@ export const ModalUpdateKamar = (props) => {
         </button>
       </form>
     </dialog>
+  );
+};
+
+export const ImagePreviewModal = ({ url, onClose }) => {
+  if (!url) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center"
+      >
+        <MdClose size={20} />
+      </button>
+      <img
+        src={url}
+        alt="Bukti bayar"
+        className="max-w-full max-h-full rounded-xl"
+        onClick={(e) => e.stopPropagation()}
+      />
+    </div>
   );
 };

@@ -104,10 +104,42 @@ export const statusMap = {
     bg: "bg-error/15",
     ring: "ring-error/30",
   },
-  belum_bayar: {
-    label: "Belum Bayar",
-    tone: "text-warning",
-    bg: "bg-warning/15",
-    ring: "ring-warning/30",
+  ditolak: {
+    label: "Ditolak",
+    tone: "text-error",
+    bg: "bg-error/15",
+    ring: "ring-error/30",
   },
+};
+
+export const BULAN_LABEL = {
+  "01": "Januari",
+  "02": "Februari",
+  "03": "Maret",
+  "04": "April",
+  "05": "Mei",
+  "06": "Juni",
+  "07": "Juli",
+  "08": "Agustus",
+  "09": "September",
+  10: "Oktober",
+  11: "November",
+  12: "Desember",
+};
+
+export const statusBadge = (statusAdmin) => {
+  const s = (statusAdmin || "").toLowerCase().trim();
+  if (s === "selesai" || s === "lunas") {
+    return { label: "Lunas", className: "bg-green-100 text-green-700" };
+  }
+  if (s === "nunggak") {
+    return { label: "Nunggak", className: "bg-amber-100 text-amber-700" };
+  }
+  if (s === "ditolak") {
+    return { label: "Ditolak", className: "bg-red-100 text-red-700" };
+  }
+  return {
+    label: "Menunggu Konfirmasi",
+    className: "bg-blue-100 text-blue-700",
+  };
 };
