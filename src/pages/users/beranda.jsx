@@ -30,9 +30,15 @@ const mapStatusAdminToKey = (statusAdmin) => {
 };
 
 const Beranda = () => {
-  const { user, loading } = useUserProvider();
+  const { user, loading, refetchUser } = useUserProvider();
   const [riwayat, setRiwayat] = useState([]);
   const [loadingRiwayat, setLoadingRiwayat] = useState(true);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      refetchUser();
+    }
+  }, []);
 
   useEffect(() => {
     const fetchRiwayat = async () => {

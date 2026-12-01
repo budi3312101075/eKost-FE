@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   MdAdd,
   MdUpdate,
@@ -7,6 +7,7 @@ import {
   MdCancel,
   MdImageNotSupported,
   MdPendingActions,
+  MdComment,
 } from "react-icons/md";
 import { TiDeleteOutline } from "react-icons/ti";
 import { toast } from "react-toastify";
@@ -541,6 +542,7 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [processingId, setProcessingId] = useState(null);
+  const [commentItem, setCommentItem] = useState(null);
   const itemsPerPage = 10;
 
   const filteredData = useMemo(() => {
@@ -606,7 +608,7 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
       confirmButtonText: "Terima",
       cancelButtonText: "Batal",
       inputValidator: (value) => {
-        if (!value) return "Alasan penolakan wajib diisi";
+        if (!value) return "Keterangan wajib diisi";
       },
     });
 
@@ -634,6 +636,9 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
     kirimKonfirmasi(item, "Ditolak", result.value);
   };
 
+  const badgeBase =
+    "inline-flex items-center justify-center w-full px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap";
+
   return (
     <>
       <div className="bg-white p-3 sm:p-4 rounded-t-xl border-x border-t border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -646,47 +651,44 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
             placeholder="Search Penghuni, Kost, atau Kamar..."
             className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all shadow-sm"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
           />
         </div>
       </div>
 
       <div className="bg-white rounded-b-xl shadow-xl border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full table-fixed text-left border-collapse min-w-[860px]">
+          <table className="w-full table-fixed text-left border-collapse min-w-[1100px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[6%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[7%]">
                   Bukti
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[8%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
                   Penghuni
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[10%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
                   Kost / Kamar
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[5%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
                   Periode
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[8%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
                   Tagihan
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[5%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[10%]">
                   Diajukan
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
-                  Status User
-                </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
-                  Comment User
-                </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[17%]">
                   Status Admin
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
-                  Comment Admin
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[8%]">
+                  Comment
                 </th>
-                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[10%]">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[12%]">
                   Actions
                 </th>
               </tr>
@@ -694,7 +696,7 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan="11" className="py-20 text-center h-[575px]">
+                  <td colSpan="9" className="py-20 text-center h-[575px]">
                     <div className="inline-block rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent spinner"></div>
                     <p className="mt-2 text-gray-500 font-medium">
                       Loading Data...
@@ -708,6 +710,10 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
                       ? `${import.meta.env.VITE_IP_URL}/public/${item.buktiPembayaran}`
                       : null;
                     const isProcessing = processingId === item.id;
+                    const hasComment = !!(
+                      item.commentUsers || item.commentAdmin
+                    );
+                    const badgeAdmin = statusBadge(item.statusAdmin);
 
                     return (
                       <tr
@@ -780,68 +786,61 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
                           )}
                         </td>
 
-                        <td className="px-2 sm:px-3 text-center overflow-hidden">
+                        <td className="px-2 sm:px-3 text-center">
                           <span
-                            className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${statusBadge(item.statusUser).className}`}
+                            title={badgeAdmin.label}
+                            className={`${badgeBase} ${badgeAdmin.className}`}
                           >
-                            {statusBadge(item.statusUser).label}
+                            {badgeAdmin.label}
                           </span>
-                        </td>
-
-                        <td className="px-2 sm:px-3 max-w-0 overflow-hidden text-center">
-                          <p
-                            className="text-xs sm:text-sm text-gray-500 truncate"
-                            title={item.commentUsers}
-                          >
-                            {item.commentUsers || "-"}
-                          </p>
-                        </td>
-
-                        <td className="px-2 sm:px-3 text-center overflow-hidden">
-                          <span
-                            className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${statusBadge(item.statusAdmin).className}`}
-                          >
-                            {statusBadge(item.statusAdmin).label}
-                          </span>
-                        </td>
-
-                        <td className="px-2 sm:px-3 max-w-0 overflow-hidden text-center">
-                          <p
-                            className="text-xs sm:text-sm text-gray-500 truncate"
-                            title={item.commentAdmin}
-                          >
-                            {item.commentAdmin || "-"}
-                          </p>
                         </td>
 
                         <td className="px-2 sm:px-3 text-center">
-                          <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCommentItem(item)}
+                            title="Lihat Comment"
+                            className={`relative mx-auto flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${
+                              hasComment
+                                ? "text-blue-600 hover:bg-blue-50"
+                                : "text-gray-300 hover:bg-gray-100"
+                            }`}
+                          >
+                            <MdComment size={20} />
+                            {hasComment && (
+                              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-500" />
+                            )}
+                          </button>
+                        </td>
+
+                        <td className="px-1 sm:px-2 text-center">
+                          <div className="flex items-center justify-center gap-1">
                             <button
+                              type="button"
                               disabled={isProcessing}
                               onClick={() => handleKonfirmasi(item)}
                               title="Konfirmasi Pembayaran (Lunas)"
-                              className="text-green-500 hover:text-green-700 disabled:opacity-40"
+                              className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-green-600 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                              <MdCheckCircle size={20} className="sm:size-6" />
+                              <MdCheckCircle size={18} />
                             </button>
                             <button
+                              type="button"
                               disabled={isProcessing}
                               onClick={() => handleTerimaNunggak(item)}
                               title="Terima Pengajuan Nunggak"
-                              className="text-amber-500 hover:text-amber-700 disabled:opacity-40"
+                              className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-amber-600 bg-amber-50 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                              <MdPendingActions
-                                size={20}
-                                className="sm:size-6"
-                              />
+                              <MdPendingActions size={18} />
                             </button>
                             <button
+                              type="button"
                               disabled={isProcessing}
                               onClick={() => handleTolak(item)}
                               title="Tolak Pembayaran"
-                              className="text-red-500 hover:text-red-700 disabled:opacity-40"
+                              className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                              <MdCancel size={20} className="sm:size-6" />
+                              <MdCancel size={18} />
                             </button>
                           </div>
                         </td>
@@ -856,14 +855,14 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
                       key={`empty-${i}`}
                       className="h-[64px] hidden sm:table-row"
                     >
-                      <td colSpan="11" className="border-0" />
+                      <td colSpan="9" className="border-0" />
                     </tr>
                   ))}
                 </>
               ) : (
                 <tr>
                   <td
-                    colSpan="11"
+                    colSpan="9"
                     className="h-[400px] sm:h-[575px] text-center"
                   >
                     <div className="flex flex-col items-center opacity-40">
@@ -967,6 +966,397 @@ export const PembayaranTable = ({ data = [], loading, getData }) => {
       />
 
       <ImagePreviewModal url={previewUrl} onClose={() => setPreviewUrl(null)} />
+      <CommentModal item={commentItem} onClose={() => setCommentItem(null)} />
+    </>
+  );
+};
+
+const CommentModal = ({ item, onClose }) => {
+  useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [item, onClose]);
+
+  if (!item) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between p-4 border-b border-gray-200">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-gray-800">Comment</h3>
+            <p className="text-xs text-gray-500 truncate capitalize">
+              {item.fullname} • {BULAN_LABEL[item.bulan] || item.bulan}{" "}
+              {item.tahun}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 text-xl leading-none px-1"
+            aria-label="Tutup"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="p-4 space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">
+                Comment User
+              </span>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadge(item.statusUser).className}`}
+              >
+                {statusBadge(item.statusUser).label}
+              </span>
+            </div>
+            <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-3 whitespace-pre-wrap break-words">
+              {item.commentUsers || "-"}
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">
+                Comment Admin
+              </span>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadge(item.statusAdmin).className}`}
+              >
+                {statusBadge(item.statusAdmin).label}
+              </span>
+            </div>
+            <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-3 whitespace-pre-wrap break-words">
+              {item.commentAdmin || "-"}
+            </p>
+          </div>
+        </div>
+
+        <div className="p-3 bg-gray-50 border-t border-gray-200 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-sm font-medium rounded-lg bg-white border border-gray-300 hover:bg-gray-100 transition-all"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const statusPenghuniBadge = (status) => {
+  if (status === undefined || status === null)
+    return { label: "-", className: "bg-gray-100 text-gray-500" };
+  return status === 0
+    ? { label: "Aktif", className: "bg-green-100 text-green-700" }
+    : { label: "Keluar", className: "bg-gray-200 text-gray-600" };
+};
+
+const adminBadge = (isAdmin) =>
+  isAdmin
+    ? { label: "Admin", className: "bg-indigo-100 text-indigo-700" }
+    : { label: "User", className: "bg-blue-100 text-blue-700" };
+
+export const DataPenggunaTable = ({ data = [], loading }) => {
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const filteredData = useMemo(() => {
+    return data.filter(
+      (item) =>
+        item.fullname?.toLowerCase().includes(search.toLowerCase()) ||
+        item.email?.toLowerCase().includes(search.toLowerCase()) ||
+        item.name_kost?.toLowerCase().includes(search.toLowerCase()) ||
+        item.name_kamar?.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [data, search]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+
+  const paginatedData = filteredData.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
+
+  return (
+    <>
+      <div className="bg-white p-3 sm:p-4 rounded-t-xl border-x border-t border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative w-full md:w-96">
+          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-sm">
+            🔍
+          </span>
+          <input
+            type="text"
+            placeholder="Search Nama, Email, Kost, atau Kamar..."
+            className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all shadow-sm"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-b-xl shadow-xl border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed text-left border-collapse min-w-[860px]">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[5%]">
+                  No
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[14%]">
+                  Nama
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[9%]">
+                  Gender
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[17%]">
+                  Kontak
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[16%]">
+                  Kost / Kamar
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[9%]">
+                  Tgl Masuk
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[7%]">
+                  Jth Tempo
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
+                  Status
+                </th>
+                <th className="p-2 sm:p-3 text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider text-center w-[11%]">
+                  Role
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {loading ? (
+                <tr>
+                  <td colSpan="8" className="py-20 text-center h-[575px]">
+                    <div className="inline-block rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent spinner"></div>
+                    <p className="mt-2 text-gray-500 font-medium">
+                      Loading Data...
+                    </p>
+                  </td>
+                </tr>
+              ) : paginatedData.length > 0 ? (
+                <>
+                  {paginatedData.map((item, i) => (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-gray-50 transition-colors h-[64px]"
+                    >
+                      <td className="px-2 sm:px-3 text-center text-xs sm:text-sm text-gray-500 font-medium">
+                        {(currentPage - 1) * itemsPerPage + i + 1}
+                      </td>
+
+                      <td className="px-2 sm:px-3 truncate">
+                        <p
+                          className="text-xs sm:text-sm font-semibold text-gray-700 truncate capitalize"
+                          title={item.fullname}
+                        >
+                          {item.fullname}
+                        </p>
+                        <p className="text-[10px] sm:text-xs text-gray-400 truncate">
+                          {item.username}
+                        </p>
+                      </td>
+
+                      <td className="px-2 sm:px-3 text-center text-xs sm:text-sm text-gray-600 capitalize">
+                        {item.gender || "-"}
+                      </td>
+
+                      <td className="px-2 sm:px-3 truncate">
+                        <p
+                          className="text-xs sm:text-sm text-gray-600 truncate"
+                          title={item.email}
+                        >
+                          {item.email || "-"}
+                        </p>
+                        <p className="text-[10px] sm:text-xs text-gray-400">
+                          {item.phone || "-"}
+                        </p>
+                      </td>
+
+                      <td className="px-2 sm:px-3 truncate">
+                        <p
+                          className="text-xs sm:text-sm text-gray-600 truncate"
+                          title={item.name_kost}
+                        >
+                          {item.name_kost || "-"}
+                        </p>
+                        <p className="text-[10px] sm:text-xs text-gray-400 truncate">
+                          {item.name_kamar || "-"}
+                        </p>
+                      </td>
+
+                      <td className="px-2 sm:px-3 text-center text-xs sm:text-sm text-gray-500 whitespace-nowrap">
+                        {item.tanggal_masuk
+                          ? new Date(item.tanggal_masuk).toLocaleDateString(
+                              "id-ID",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )
+                          : "-"}
+                      </td>
+
+                      <td className="px-2 sm:px-3 text-center text-xs sm:text-sm text-gray-600">
+                        {item.jatuh_tempo ? `Tgl ${item.jatuh_tempo}` : "-"}
+                      </td>
+
+                      <td className="px-2 sm:px-3 text-center overflow-hidden">
+                        <span
+                          className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${statusPenghuniBadge(item.status_penghuni).className}`}
+                        >
+                          {statusPenghuniBadge(item.status_penghuni).label}
+                        </span>
+                      </td>
+
+                      <td className="px-2 sm:px-3 text-center overflow-hidden">
+                        <span
+                          className={`inline-flex max-w-full items-center px-2 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${adminBadge(item.is_admin).className}`}
+                        >
+                          {adminBadge(item.is_admin).label}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {Array.from({
+                    length: itemsPerPage - paginatedData.length,
+                  }).map((_, i) => (
+                    <tr
+                      key={`empty-${i}`}
+                      className="h-[64px] hidden sm:table-row"
+                    >
+                      <td colSpan="8" className="border-0" />
+                    </tr>
+                  ))}
+                </>
+              ) : (
+                <tr>
+                  <td
+                    colSpan="8"
+                    className="h-[400px] sm:h-[575px] text-center"
+                  >
+                    <div className="flex flex-col items-center opacity-40">
+                      <svg
+                        className="w-12 h-12 sm:w-16 sm:h-16 mb-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                      <p className="text-lg sm:text-xl font-semibold">
+                        Tidak Ada Data Pengguna
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {!loading && totalPages > 1 && (
+          <div className="p-3 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm text-gray-500 order-2 sm:order-1">
+              Showing{" "}
+              <span className="font-bold">
+                {(currentPage - 1) * itemsPerPage + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-bold">
+                {Math.min(currentPage * itemsPerPage, filteredData.length)}
+              </span>{" "}
+              of <span className="font-bold">{filteredData.length}</span>
+            </span>
+
+            <div className="flex items-center gap-1 order-1 sm:order-2">
+              <button
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => p - 1)}
+                className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50 transition-all"
+              >
+                Prev
+              </button>
+
+              <div className="flex items-center px-1 sm:px-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(
+                    (p) =>
+                      p === 1 ||
+                      p === totalPages ||
+                      Math.abs(p - currentPage) <= 1,
+                  )
+                  .map((p, i, arr) => (
+                    <React.Fragment key={p}>
+                      {i > 0 && p - arr[i - 1] > 1 && (
+                        <span className="px-1 sm:px-2 text-gray-400">...</span>
+                      )}
+                      <button
+                        onClick={() => setCurrentPage(p)}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                          currentPage === p
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                            : "text-gray-600 hover:bg-gray-200"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    </React.Fragment>
+                  ))}
+              </div>
+
+              <button
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => p + 1)}
+                className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50 transition-all"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+        .spinner {
+          animation: spin 1s linear infinite;
+        }
+      `,
+        }}
+      />
     </>
   );
 };

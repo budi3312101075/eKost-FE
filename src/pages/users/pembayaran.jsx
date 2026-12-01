@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import axios from "axios";
+import Swal from "sweetalert2";
 import { Upload, X, ImageIcon, Loader2 } from "lucide-react";
 import LayoutMobile from "../../components/moleculs/layoutMobile";
 import { useUserProvider } from "../../utils/UserContext";
@@ -77,6 +78,22 @@ const Pembayaran = () => {
       toast.error("Bukti bayar harus dilampirkan");
       return;
     }
+
+    const bulanLabel =
+      BULAN_OPTIONS.find((b) => b.value === data.bulan)?.label || data.bulan;
+
+    const result = await Swal.fire({
+      title: "Ajukan pembayaran?",
+      html: `Pembayaran <b>${user?.nameKamar || "-"}</b> untuk periode <b>${bulanLabel} ${data.tahun}</b> sebesar <b>${formatRupiah(user?.tagihan)}</b> akan diajukan ke admin.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#16a34a",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Ya, Ajukan",
+      cancelButtonText: "Batal",
+    });
+
+    if (!result.isConfirmed) return;
 
     const formData = new FormData();
     formData.append("bulan", data.bulan);
